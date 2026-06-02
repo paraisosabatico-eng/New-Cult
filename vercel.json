@@ -1,6 +1,16 @@
 {
   "cleanUrls": true,
   "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/projetoplantar",
+      "destination": "https://projetoplantar.vercel.app"
+    },
+    {
+      "source": "/projetoplantar/:match*",
+      "destination": "https://projetoplantar.vercel.app/:match*"
+    }
+  ],
   "routes": [
     {
       "src": "/davitaapresenta/?",
@@ -11,7 +21,7 @@
       "dest": "/davitaapresenta/$1"
     },
     {
-      "src": "/(.*)",
+      "src": "/(.+)",
       "dest": "/$1"
     }
   ]
