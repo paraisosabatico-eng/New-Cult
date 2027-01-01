@@ -1661,6 +1661,10 @@ body[data-fase=contra83] #contra83{display:block}
  #regras63 #est63 aside p{margin-bottom:.55em}
  #regras63 #est63 aside small{margin-top:.65em}
 }
+</style><style>
+@media(max-width:990px),(max-height:680px),(pointer:coarse){
+ #sala54 #parar54{position:fixed;bottom:calc(var(--rodNC,46px) + 6px);right:max(2%,env(safe-area-inset-right,0px));min-height:44px;z-index:3}
+}
 </style></head>
 <body data-fase="inicio">
 <main>
@@ -2984,14 +2988,29 @@ function pausar32(){
  ;[...filmes32,fabrica32,voz32].forEach(v=>v.pause())
  play32.textContent=valor32>=1?'Rever':valor32?'Continuar':'Assistir'
 }
+let repetirVoz32=false
+function prepararVoz32(){
+ if(valor32>=.43||leu32||!voz32.paused)return
+ // Autorizar este elemento no toque, sem antecipar a leitura.
+ voz32.play().catch(()=>{})
+ voz32.pause()
+}
+function ler32(){
+ leu32=true
+ voz32.play().catch(err=>{
+  if(err.name==='AbortError'||!ativo32||stage()!=='marcas32')return
+  ativo32=false;leu32=false;repetirVoz32=true;audio32()
+  som32.textContent='Ouvir narração'
+ })
+}
 function audio32(){
- som32.textContent=ativo32?'Silenciar':'Ativar som';som32.setAttribute('aria-pressed',ativo32)
+ som32.textContent=ativo32?'Silenciar':repetirVoz32?'Ouvir narração':'Ativar som';som32.setAttribute('aria-pressed',ativo32)
  if(!ativo32){fabrica32.pause();voz32.pause();return}
  fabrica32.volume=.45*Math.max(0,1-valor32*1.8)
  if(fabrica32.volume===0)fabrica32.pause()
  else if(fabrica32.paused)fabrica32.play().catch(()=>{})
  if(valor32<.34){voz32.pause();leu32=false}
- if(valor32>=.43&&!leu32){leu32=true;voz32.currentTime=0;voz32.play().catch(()=>{leu32=false})}
+ if(valor32>=.43&&!leu32){voz32.currentTime=0;ler32()}
 }
 function mudar32(v){
  valor32=Math.min(1,Math.max(0,v));faixa32.value=valor32*1000
@@ -3014,7 +3033,7 @@ function rodar32(){
  if(valor32>=.99)mudar32(0)
  const inicio=performance.now()-valor32*13000
  play32.textContent='Pausar'
- if(ativo32&&leu32&&voz32.paused&&!voz32.ended)voz32.play().catch(()=>{})
+ if(ativo32&&leu32&&voz32.paused&&!voz32.ended)ler32()
  function anim(t){
   mudar32((t-inicio)/13000)
   if(valor32<1)quadro32=requestAnimationFrame(anim)
@@ -3039,10 +3058,10 @@ function abrir32(){
    video.preload='auto';video.src=video.dataset.src
   }
  })
- leu32=false;manual32(0)
+ repetirVoz32=false;leu32=false;manual32(0)
 }
 faixa32.oninput=()=>manual32(+faixa32.value/1000)
-som32.onclick=()=>{ativo32=!ativo32;if(ativo32)leu32=false;audio32()}
+som32.onclick=()=>{ativo32=!ativo32;if(ativo32){leu32=false;repetirVoz32=false;prepararVoz32()}audio32()}
 play32.onclick=rodar32
 $('marcas32').onwheel=e=>{
  if(e.ctrlKey||$('marcas32').scrollHeight>$('marcas32').clientHeight+3)return
